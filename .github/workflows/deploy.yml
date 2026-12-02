@@ -22,16 +22,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/configure-pages@v5
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
       - name: Install R dependencies
         shell: Rscript {0}
-        run: install.packages(c("shiny", "jsonlite", "ggplot2", "shinylive"))
+        run: |
+          repository <- Sys.getenv("RSPM")
+          if (!nzchar(repository)) repository <- "https://cloud.r-project.org"
+          install.packages(c("shiny", "jsonlite", "ggplot2", "shinylive"), repos = repository)
       - name: Build the Shiny site
         shell: Rscript {0}
         run: |
+          source("app.R", local = TRUE)
+          example <- c(0, 0, 1, 1, 0, 1, 0, 0.50, 8, 3.5, -2, -3)
+          probability <- predict_ridge(params$models$on_snp7_dclin5, example)
+          stopifnot(abs(probability - 0.939519) < 1e-5)
           dir.create("app-src")
           stopifnot(file.copy(c("app.R", "model_params.json"), "app-src"))
           shinylive::export(
@@ -43,6 +49,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+      - uses: actions/configure-pages@v5
       - name: Publish to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
