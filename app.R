@@ -1,10 +1,9 @@
 library(shiny)
-library(jsonlite)
 library(ggplot2)
 
 # Load locked Ridge (lambda = 2.0) model parameters & smooth KDE reference curves
 # (Zero individual-level patient data; synced 100% with the JGG manuscript)
-params <- fromJSON("model_params.json", simplifyVector = TRUE)
+params <- jsonlite::fromJSON("model_params.json", simplifyVector = TRUE)
 
 predict_ridge <- function(model_obj, x_vec) {
   z_vec <- (x_vec - model_obj$mean) / model_obj$sd
@@ -136,7 +135,10 @@ server <- function(input, output, session) {
         as.numeric(input$dWBC), as.numeric(input$dRETIC)
       )
     }
-    validate(need(all(!is.na(x)), "Please enter valid numeric values for all fields."))
+    shiny::validate(shiny::need(
+      length(x) == length(m$mean) && all(is.finite(x)),
+      "Please enter valid numeric values for all fields."
+    ))
     prob <- predict_ridge(m, x)
     list(prob = prob, model = m)
   })

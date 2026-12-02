@@ -35,9 +35,16 @@ jobs:
         shell: Rscript {0}
         run: |
           source("app.R", local = TRUE)
-          example <- c(0, 0, 1, 1, 0, 1, 0, 0.50, 8, 3.5, -2, -3)
-          probability <- predict_ridge(params$models$on_snp7_dclin5, example)
-          stopifnot(abs(probability - 0.939519) < 1e-5)
+          shiny::testServer(server, {
+            session$setInputs(
+              model_key = "on_snp7_dclin5",
+              rs921067336 = "0", rs10209114 = "0", rs13109747 = "1",
+              rs10017772 = "1", rs11754021 = "0", rs16966563 = "1", rs34198557 = "0",
+              dHb = 0.50, dMCV = 8, dMCH = 3.5, dWBC = -2, dRETIC = -3
+            )
+            session$setInputs(predict_btn = 1)
+            stopifnot(abs(calc_result()$prob - 0.939519) < 1e-5)
+          })
           dir.create("app-src")
           stopifnot(file.copy(c("app.R", "model_params.json"), "app-src"))
           shinylive::export(
