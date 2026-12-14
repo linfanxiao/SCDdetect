@@ -20,3 +20,7 @@ shiny::runApp(".")
 ## Publish with GitHub Pages
 
 Choose **GitHub Actions** under **Settings → Pages → Source**. The deployment workflow builds the browser-based Shiny app with Shinylive and publishes it when `main` is updated. It can also run from the **Actions** tab.
+
+## Study analysis code
+
+The manuscript analysis scripts, software versions and reproduction instructions are in [reproducibility](reproducibility/README.md).
